@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Network Devices Lab</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#18222e;--mu:#586474;--ac:#2563eb;--ok:#16a34a;--bad:#dc2626;--warn:#d97706;--bd:#d8dde5;--dev:#e8eefc;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f141b;--card:#18202a;--tx:#e6ebf2;--mu:#9aa6b6;--ac:#6ea0ff;--ok:#4ade80;--bad:#f87171;--warn:#fbbf24;--bd:#2c3745;--dev:#22314d}}
+:root[data-theme="dark"]{--bg:#0f141b;--card:#18202a;--tx:#e6ebf2;--mu:#9aa6b6;--ac:#6ea0ff;--ok:#4ade80;--bad:#f87171;--warn:#fbbf24;--bd:#2c3745;--dev:#22314d}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:16px}
+.w{max-width:820px;margin:0 auto}h1{font-size:22px;margin:4px 0}p.s{color:var(--mu);margin:0 0 14px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button,.ctl button{border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:8px 14px;border-radius:8px;font:inherit;cursor:pointer}
+.tabs button.on,.ctl button.pri{background:var(--ac);color:#fff;border-color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+select,input[type=range]{font:inherit;padding:6px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx)}
+svg{width:100%;height:auto;display:block}svg text{fill:var(--tx);font:13px system-ui,sans-serif}
+.dev{fill:var(--dev);stroke:var(--ac);stroke-width:2}.pc{fill:var(--card);stroke:var(--mu);stroke-width:2}
+.ln{stroke:var(--mu);stroke-width:2}.mu{fill:var(--mu)!important;font-size:11px}
+#log,.log{font-size:14px;color:var(--mu);min-height:44px}table{border-collapse:collapse;font-size:13px;width:100%}td,th{border:1px solid var(--bd);padding:4px 8px;text-align:left}
+.ch{border-left:4px solid var(--warn);padding-left:10px;font-size:14px}.hide{display:none}.learn{background:var(--dev);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:15px}input:not([type]),textarea{font:inherit;width:100%;padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);margin-top:6px}.ctl input:not([type]){width:auto;flex:1;min-width:150px;margin:0}.q{margin-bottom:14px}.tg{color:var(--ac);font-size:13px}h2{font-size:18px;margin:0 0 8px}@media print{.tabs,button{display:none}}
+</style></head><body><div class="w">
+<h1>Network Devices Lab</h1>
+<p class="s">Learn each device, demonstrate it live, then complete the assignment in tab 7.</p>
+<div class="tabs" id="tabs"><button data-t="rep" class="on">1. Repeater</button><button data-t="hs">2. Hub &amp; Switch</button><button data-t="br">3. Bridge</button><button data-t="rt">4. Router</button><button data-t="gw">5. Gateway</button><button data-t="cmp">6. Compare</button><button data-t="as">7. Assignment</button></div>
+
+<section id="rep" class="card"><div class="learn"><b>Repeater (Layer 1).</b> Signals get weaker as they travel (attenuation). A repeater receives the weak signal and rebuilds it at full strength. It is “dumb”: it never reads the data. <i>Like a tired runner passing the baton to a fresh runner.</i></div>
+<div class="ctl"><label>Cable length: <b id="dl">150</b> m <input type="range" id="dist" min="20" max="200" value="150"></label>
+<label><input type="checkbox" id="rp"> Add repeater at the middle</label></div>
+<svg viewBox="0 0 700 200"><path id="wave" fill="none" stroke="var(--ac)" stroke-width="2.5"/>
+<g id="repnode" class="hide"><rect class="dev" x="0" y="70" width="40" height="60" rx="6"/><text x="0" y="148" text-anchor="middle" id="rpt">Repeater</text></g>
+<rect class="pc" x="10" y="75" width="46" height="50" rx="6"/><text x="33" y="155" text-anchor="middle">Sender</text>
+<rect class="pc" x="644" y="75" width="46" height="50" rx="6"/><text x="667" y="155" text-anchor="middle">Receiver</text></svg>
+<div id="rlog" class="log"></div>
+<div class="ch"><b>Think:</b> Does the repeater read the data? (No. It only rebuilds the signal, so it is “dumb”.) Why can’t we just add 10 repeaters forever?</div>
+</section>
+
+<section id="hs" class="card hide"><div class="learn"><b>Hub (Layer 1)</b> copies every message to <i>all</i> ports: no privacy, and two senders at once cause collisions. <b>Switch (Layer 2)</b> learns each device’s MAC address, then sends data only to the port where the destination is.</div>
+<div class="ctl"><button id="mHub" class="pri">Hub mode</button><button id="mSw">Switch mode</button>
+<select id="src"></select>→<select id="dst"></select><button id="send" class="pri">Send</button><button id="coll">A→C and B→D together</button><button id="rst">Reset</button></div>
+<svg id="hsv" viewBox="0 0 700 350"></svg>
+<div id="log" class="log">Pick a sender and receiver, then press Send.</div>
+<div id="mt" class="hide"><b>Switch MAC table</b><table><thead><tr><th>MAC address</th><th>Port</th></tr></thead><tbody id="mtb"></tbody></table></div>
+<div class="ch" style="margin-top:10px"><b>Think:</b> In switch mode, send A→C twice, then C→A. Why does the first packet flood but the later ones don’t?</div>
+</section>
+
+<section id="rt" class="card hide"><div class="learn"><b>Router (Layer 3)</b> connects different networks using IP addresses and chooses the best path. It blocks broadcasts. <i>A switch is the mailroom in your building; a router is the post office that sends mail to other cities.</i></div>
+<div class="ctl"><select id="rs"></select>→<select id="rd"></select><button id="rsend" class="pri">Send</button><button id="rbc">Broadcast from PC1</button></div>
+<svg id="rtv" viewBox="0 0 700 350"></svg>
+<div id="rlog2" class="log">Try a PC in the same network, then one in the other network.</div>
+<table><thead><tr><th>Router table</th><th>Network</th><th>Interface</th></tr></thead><tbody><tr><td>LAN 1</td><td>192.168.1.0/24</td><td>Port 1</td></tr><tr><td>LAN 2</td><td>10.0.0.0/24</td><td>Port 2</td></tr></tbody></table>
+<div class="ch" style="margin-top:10px"><b>Think:</b> What would happen if the PC had no default gateway set?</div>
+</section>
+<section id="br" class="card hide"><div class="learn"><b>Bridge (Layer 2)</b> joins two segments of a LAN. It reads MAC addresses and learns which side each device is on. Same side: it <i>filters</i> the traffic. Other side: it lets it cross. It passes broadcasts. <i>Like a bridge between a quiet village and a busy city.</i> Modern switches do this job on every port.</div>
+<div class="ctl"><select id="bs"></select>→<select id="bd"></select><button id="bsend" class="pri">Send</button><button id="bbc">Broadcast from PC 1</button><button id="brst">Reset</button></div>
+<svg id="brv" viewBox="0 0 700 350"></svg>
+<div id="bst" class="log"></div><div id="blog" class="log">Try PC 1 → PC 2 first, then again, then PC 1 → PC 3.</div>
+<b>Bridge MAC table</b><table><thead><tr><th>MAC address</th><th>Side</th></tr></thead><tbody id="btb"></tbody></table>
+<div class="ch" style="margin-top:10px"><b>Think:</b> Why does the bridge forward PC 1 → PC 2 the first time, but filter it the second time?</div></section>
+<section id="gw" class="card hide"><div class="learn"><b>Gateway.</b> The entrance to a network that uses different protocols (rules). Switches and routers <i>move</i> data; a gateway <i>translates</i> it so both sides understand. Your home modem/router acts as a gateway to your ISP.</div>
+<div class="ctl"><select id="gs"></select><label><input type="checkbox" id="gon" checked> Gateway installed</label><button id="gsend" class="pri">Send</button></div>
+<svg id="gwv" viewBox="0 0 700 330"></svg><div id="glog" class="log">Send once, then untick “Gateway installed” and send again.</div>
+<div class="ch"><b>Think:</b> What is the difference between a router and a gateway?</div></section>
+<section id="cmp" class="card hide"><h2>All six devices</h2><div style="overflow-x:auto"><table><thead><tr><th>Device</th><th>Layer</th><th>Reads</th><th>What it does</th></tr></thead><tbody><tr><td>Repeater</td><td>1</td><td>Nothing</td><td>Boosts the signal</td></tr><tr><td>Hub</td><td>1</td><td>Nothing</td><td>Copies data to all ports</td></tr><tr><td>Bridge</td><td>2</td><td>MAC</td><td>Splits a LAN, filters local traffic</td></tr><tr><td>Switch</td><td>2</td><td>MAC</td><td>Sends to the one correct port</td></tr><tr><td>Router</td><td>3</td><td>IP</td><td>Connects networks, picks best path</td></tr><tr><td>Gateway</td><td>Upper layers</td><td>Protocol / format</td><td>Translates between protocols</td></tr></tbody></table></div>
+<h2 style="margin-top:16px">Bridge vs Router</h2><div style="overflow-x:auto"><table><thead><tr><th></th><th>Bridge</th><th>Router</th></tr></thead><tbody><tr><td>Address</td><td>MAC (physical)</td><td>IP (logical)</td></tr><tr><td>Data unit</td><td>Frames</td><td>Packets</td></tr><tr><td>Broadcasts</td><td>Passes them</td><td>Blocks them</td></tr><tr><td>Goal</td><td>Cut traffic on one LAN</td><td>Connect different networks</td></tr></tbody></table></div></section>
+<section id="as" class="card hide"><h2>Assignment: Network Devices (20 marks)</h2><p class="s">Use tabs 1 to 5 to experiment, then answer each question in your own words. Your answers are kept in this browser while you work.</p>
+<div class="ctl"><input id="sn" placeholder="Student name"><input id="sr" placeholder="Roll / enrolment no."></div><div id="qs"></div>
+<div class="ctl"><button id="gen" class="pri">Create submission text</button><button id="prt">Print / Save as PDF</button></div>
+<textarea id="out" class="hide" rows="10" readonly></textarea><p class="s">Copy the submission text and hand it in the way your teacher tells you (LMS or email).</p></section>
+</div>
+<script>
+const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
+function el(svg,t,a,txt){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;svg.appendChild(e);return e}
+function fly(svg,a,b,col,ms=700){return new Promise(r=>{const c=el(svg,'circle',{r:7,fill:col,stroke:'#fff','stroke-width':1.5}),t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/ms);c.setAttribute('cx',a[0]+(b[0]-a[0])*p);c.setAttribute('cy',a[1]+(b[1]-a[1])*p);p<1?requestAnimationFrame(f):(c.remove(),r())})(t0)})}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));['rep','hs','br','rt','gw','cmp','as'].forEach(i=>$(i).classList.toggle('hide',i!==b.dataset.t))});
+
+/* Repeater */
+function drawRep(){const d=+$('dist').value,rp=$('rp').checked,tau=80,th=25;$('dl').textContent=d;
+let p='',N=140,half=d/2;for(let i=0;i<=N;i++){const f=i/N,x=56+f*588,m=f*d;let s=rp?(m<half?m:m-half):m;let amp=48*Math.exp(-s/tau);if(rp&&m<half===false&&false){}
+p+=(i?'L':'M')+x.toFixed(1)+' '+(100+amp*Math.sin(f*70)).toFixed(1)}
+$('wave').setAttribute('d',p);const n=$('repnode');n.classList.toggle('hide',!rp);if(rp)n.setAttribute('transform','translate(330,0)');
+const end=100*Math.exp(-(rp?d/2:d)/tau);const ok=end>=th;
+$('rlog').innerHTML='Signal strength at receiver: <b style="color:var(--'+(ok?'ok':'bad')+')">'+end.toFixed(0)+'%</b> — '+(ok?'data delivered ✔':'too weak, data lost ✘ (try adding the repeater)')}
+$('dist').oninput=$('rp').onchange=drawRep;drawRep();
+
+/* Hub vs Switch */
+const PCs=[{n:'PC A',mac:'AA:01',x:80,y:60},{n:'PC B',mac:'BB:02',x:620,y:60},{n:'PC C',mac:'CC:03',x:80,y:290},{n:'PC D',mac:'DD:04',x:620,y:290}],C=[350,175];
+let mode='hub',tbl={},st=[];const hv=$('hsv');
+['src','dst'].forEach((id,k)=>PCs.forEach((p,i)=>{const o=document.createElement('option');o.value=i;o.textContent=p.n;$(id).appendChild(o)}));$('dst').value=2;
+function build(){hv.innerHTML='';PCs.forEach(p=>el(hv,'line',{x1:p.x,y1:p.y,x2:C[0],y2:C[1],class:'ln'}));
+el(hv,'rect',{x:C[0]-50,y:C[1]-28,width:100,height:56,rx:10,class:'dev'});el(hv,'text',{x:C[0],y:C[1]+5,'text-anchor':'middle'},mode==='hub'?'HUB':'SWITCH');
+st=PCs.map(p=>{el(hv,'rect',{x:p.x-34,y:p.y-24,width:68,height:48,rx:8,class:'pc'});el(hv,'text',{x:p.x,y:p.y-2,'text-anchor':'middle'},p.n);el(hv,'text',{x:p.x,y:p.y+15,'text-anchor':'middle',class:'mu'},p.mac);return el(hv,'text',{x:p.x,y:p.y+(p.y<100?-34:44),'text-anchor':'middle'},'')})}
+function status(i,t,c){st[i].textContent=t;st[i].style.fill='var(--'+c+')'}
+function setMode(m){mode=m;$('mHub').classList.toggle('pri',m==='hub');$('mSw').classList.toggle('pri',m==='sw');$('mt').classList.toggle('hide',m==='hub');reset()}
+function reset(){tbl={};$('mtb').innerHTML='';build();$('log').textContent='Pick a sender and receiver, then press Send.'}
+function table(){$('mtb').innerHTML=Object.keys(tbl).map(m=>'<tr><td>'+m+'</td><td>Port '+(tbl[m]+1)+'</td></tr>').join('')}
+async function send(s,d,quiet){const P=PCs[s],T=PCs[d];st.forEach((_,i)=>status(i,'',''));
+await fly(hv,[P.x,P.y],C,'var(--ac)');
+if(mode==='sw'){tbl[P.mac]=s;table()}
+const known=mode==='sw'&&tbl[T.mac]!==undefined,tg=known?[d]:PCs.map((_,i)=>i).filter(i=>i!==s);
+await Promise.all(tg.map(i=>fly(hv,C,[PCs[i].x,PCs[i].y],i===d?'var(--ok)':'var(--warn)')));
+tg.forEach(i=>i===d?status(i,'✔ received','ok'):status(i,mode==='hub'?'👁 saw it!':'ignored','warn'));
+if(!quiet)$('log').innerHTML=mode==='hub'?'<b>Hub:</b> copied the data to <b>every</b> port. Others got a copy too (no privacy).':known?'<b>Switch:</b> destination MAC is in the table, so data went to <b>one port only</b>.':'<b>Switch:</b> destination unknown, so it flooded this first time, and it has now <b>learned '+P.mac+' is on Port '+(s+1)+'</b>.'}
+$('send').onclick=()=>{const s=+$('src').value,d=+$('dst').value;if(s===d){$('log').textContent='Sender and receiver must be different.';return}send(s,d)};
+$('coll').onclick=async()=>{build();if(mode==='sw'){$('log').innerHTML='<b>Switch:</b> both conversations proceed in parallel, no collision.';await Promise.all([send(0,2,1),send(1,3,1)]);return}
+await Promise.all([fly(hv,[PCs[0].x,PCs[0].y],C,'var(--ac)'),fly(hv,[PCs[1].x,PCs[1].y],C,'var(--bad)')]);
+const b=el(hv,'text',{x:C[0],y:C[1]-45,'text-anchor':'middle','font-size':28},'💥');await sleep(900);b.remove();
+$('log').innerHTML='<b>Hub:</b> two devices talked at once, so the signals <b>collided</b> and both must resend. Now try Switch mode.'};
+$('mHub').onclick=()=>setMode('hub');$('mSw').onclick=()=>setMode('sw');$('rst').onclick=reset;build();
+
+/* Router */
+const R=[{n:'PC1',ip:'192.168.1.10',x:70,y:70,l:0},{n:'PC2',ip:'192.168.1.11',x:70,y:280,l:0},{n:'PC3',ip:'10.0.0.10',x:630,y:70,l:1},{n:'PC4',ip:'10.0.0.11',x:630,y:280,l:1}],S=[[210,175],[490,175]],RT=[350,175],rv=$('rtv');
+['rs','rd'].forEach(id=>R.forEach((p,i)=>{const o=document.createElement('option');o.value=i;o.textContent=p.n+' ('+p.ip+')';$(id).appendChild(o)}));$('rd').value=1;
+S.forEach((s,i)=>el(rv,'line',{x1:s[0],y1:s[1],x2:RT[0],y2:RT[1],class:'ln'}));
+R.forEach(p=>el(rv,'line',{x1:p.x,y1:p.y,x2:S[p.l][0],y2:S[p.l][1],class:'ln'}));
+S.forEach((s,i)=>{el(rv,'rect',{x:s[0]-34,y:s[1]-20,width:68,height:40,rx:8,class:'dev'});el(rv,'text',{x:s[0],y:s[1]+5,'text-anchor':'middle'},'Switch')});
+el(rv,'rect',{x:RT[0]-40,y:RT[1]-26,width:80,height:52,rx:10,class:'dev'});el(rv,'text',{x:RT[0],y:RT[1]+5,'text-anchor':'middle'},'ROUTER');
+el(rv,'text',{x:150,y:20,'text-anchor':'middle',class:'mu'},'LAN 1: 192.168.1.0/24');el(rv,'text',{x:550,y:20,'text-anchor':'middle',class:'mu'},'LAN 2: 10.0.0.0/24');
+R.forEach(p=>{el(rv,'rect',{x:p.x-48,y:p.y-24,width:96,height:48,rx:8,class:'pc'});el(rv,'text',{x:p.x,y:p.y-2,'text-anchor':'middle'},p.n);el(rv,'text',{x:p.x,y:p.y+15,'text-anchor':'middle',class:'mu'},p.ip)});
+$('rsend').onclick=async()=>{const a=R[+$('rs').value],b=R[+$('rd').value],g=$('rlog2');if(a===b){g.textContent='Pick two different PCs.';return}
+const pt=(p)=>[p.x,p.y],sa=S[a.l],sb=S[b.l];
+if(a.l===b.l){g.innerHTML='Same network → the <b>switch</b> delivers it using MAC addresses. The router is <b>not involved</b>.';await fly(rv,pt(a),sa,'var(--ac)');await fly(rv,sa,pt(b),'var(--ok)')}
+else{g.innerHTML='Different network → PC sends to its <b>default gateway</b> (the router). Router reads the destination <b>IP</b>, checks its table, and forwards via the other port.';
+await fly(rv,pt(a),sa,'var(--ac)');await fly(rv,sa,RT,'var(--ac)');await sleep(300);await fly(rv,RT,sb,'var(--warn)');await fly(rv,sb,pt(b),'var(--ok)')}};
+/* Router broadcast */
+$('rbc').onclick=async()=>{const a=R[0];$('rlog2').innerHTML='<b>Broadcast:</b> reaches PC2 on the same LAN, but the router <b>blocks</b> it. LAN 2 hears nothing.';await fly(rv,[a.x,a.y],S[0],'var(--warn)');await Promise.all([fly(rv,S[0],[R[1].x,R[1].y],'var(--warn)'),fly(rv,S[0],RT,'var(--warn)')]);const x=el(rv,'text',{x:RT[0],y:RT[1]-40,'text-anchor':'middle','font-size':26},'✋');await sleep(1200);x.remove()};
+
+/* Bridge */
+const BP=[{n:'PC 1',mac:'AA:01',x:70,y:80,s:0},{n:'PC 2',mac:'BB:02',x:70,y:270,s:0},{n:'PC 3',mac:'CC:03',x:630,y:80,s:1},{n:'PC 4',mac:'DD:04',x:630,y:270,s:1}],SG=[[215,175],[485,175]],BR=[350,175],bv=$('brv'),SN=['A','B'];
+let bt={},bn=0,bc=0;
+['bs','bd'].forEach(id=>BP.forEach((p,i)=>{const o=document.createElement('option');o.value=i;o.textContent=p.n;$(id).appendChild(o)}));$('bd').value=1;
+function bbuild(){bv.innerHTML='';[10,440].forEach((x,i)=>{el(bv,'rect',{x,y:40,width:250,height:290,rx:14,fill:'var(--dev)',opacity:.45});el(bv,'text',{x:x+125,y:30,'text-anchor':'middle','font-weight':700},'Segment '+SN[i]+(i?' (busy city)':' (quiet village)'))});
+SG.forEach(g=>el(bv,'line',{x1:g[0],y1:g[1],x2:BR[0],y2:BR[1],class:'ln'}));BP.forEach(p=>el(bv,'line',{x1:p.x,y1:p.y,x2:SG[p.s][0],y2:SG[p.s][1],class:'ln'}));
+SG.forEach(g=>el(bv,'circle',{cx:g[0],cy:g[1],r:6,fill:'var(--mu)'}));el(bv,'rect',{x:300,y:145,width:100,height:60,rx:10,class:'dev'});el(bv,'text',{x:350,y:181,'text-anchor':'middle','font-weight':700},'BRIDGE');
+BP.forEach(p=>{el(bv,'rect',{x:p.x-34,y:p.y-24,width:68,height:48,rx:8,class:'pc'});el(bv,'text',{x:p.x,y:p.y-2,'text-anchor':'middle'},p.n);el(bv,'text',{x:p.x,y:p.y+15,'text-anchor':'middle',class:'mu'},p.mac)});$('bst').textContent='Packets sent: '+bn+'  ·  Packets that crossed the bridge: '+bc}
+function btable(){$('btb').innerHTML=Object.keys(bt).map(m=>'<tr><td>'+m+'</td><td>Side '+SN[bt[m]]+'</td></tr>').join('')}
+async function bsend(s,d){const a=BP[s],b=BP[d];if(s===d){$('blog').textContent='Pick two different PCs.';return}bbuild();bn++;const known=bt[b.mac]!==undefined,same=a.s===b.s,cross=!(same&&known);bt[a.mac]=a.s;btable();
+await fly(bv,[a.x,a.y],SG[a.s],'var(--ac)');const col=p=>p===b?'var(--ok)':'var(--warn)',jobs=BP.filter(p=>p.s===a.s&&p!==a).map(p=>fly(bv,SG[a.s],[p.x,p.y],col(p)));
+if(cross){bc++;jobs.push((async()=>{await fly(bv,SG[a.s],BR,'var(--ac)');await fly(bv,BR,SG[1-a.s],'var(--ac)');await Promise.all(BP.filter(p=>p.s!==a.s).map(p=>fly(bv,SG[1-a.s],[p.x,p.y],col(p))))})())}
+await Promise.all(jobs);$('bst').textContent='Packets sent: '+bn+'  ·  Packets that crossed the bridge: '+bc;
+$('blog').innerHTML=!cross?'<b>Filtered:</b> both PCs are on Side '+SN[a.s]+' and the bridge knows it, so the other segment stayed quiet.':known?'<b>Forwarded:</b> '+b.n+' is on the other side, so the bridge let it cross.':'<b>Forwarded:</b> the bridge did not know '+b.n+' yet, so it sent the packet across to be safe. It has learned '+a.n+' is on Side '+SN[a.s]+'.'}
+$('bsend').onclick=()=>bsend(+$('bs').value,+$('bd').value);
+$('bbc').onclick=async()=>{bbuild();bn++;bc++;const a=BP[0];await fly(bv,[a.x,a.y],SG[0],'var(--warn)');await Promise.all([fly(bv,SG[0],[BP[1].x,BP[1].y],'var(--warn)'),(async()=>{await fly(bv,SG[0],BR,'var(--warn)');await fly(bv,BR,SG[1],'var(--warn)');await Promise.all([2,3].map(i=>fly(bv,SG[1],[BP[i].x,BP[i].y],'var(--warn)')))})()]);$('bst').textContent='Packets sent: '+bn+'  ·  Packets that crossed the bridge: '+bc;$('blog').innerHTML='<b>Broadcast:</b> a bridge <b>passes</b> broadcasts to the other side. A router would block it (compare in tab 4).'};
+$('brst').onclick=()=>{bt={};bn=0;bc=0;$('btb').innerHTML='';bbuild();$('blog').textContent='Try PC 1 → PC 2 first, then again, then PC 1 → PC 3.'};bbuild();
+
+/* Gateway */
+const GS=[['Home PC → Internet','Ethernet','Fiber / DSL','Your PC','ISP'],['Phone → wired office LAN','Wi-Fi (802.11)','Ethernet','Phone','Office server'],['Old system → modern system','Old protocol (IPX)','TCP/IP','Old PC','New server']],gv=$('gwv');
+GS.forEach((g,i)=>{const o=document.createElement('option');o.value=i;o.textContent=g[0];$('gs').appendChild(o)});
+function gbuild(){const g=GS[+$('gs').value];gv.innerHTML='';el(gv,'line',{x1:180,y1:165,x2:270,y2:165,class:'ln'});el(gv,'line',{x1:430,y1:165,x2:520,y2:165,class:'ln'});
+[[30,g[3],g[1]],[520,g[4],g[2]]].forEach(([x,n,f])=>{el(gv,'rect',{x,y:110,width:150,height:110,rx:10,class:'pc'});el(gv,'text',{x:x+75,y:150,'text-anchor':'middle','font-weight':700},n);el(gv,'text',{x:x+75,y:178,'text-anchor':'middle',class:'mu'},'speaks: '+f)});
+el(gv,'rect',{x:270,y:100,width:160,height:130,rx:12,class:'dev'});el(gv,'text',{x:350,y:170,'text-anchor':'middle','font-weight':700},'GATEWAY')}
+$('gs').onchange=gbuild;gbuild();
+$('gsend').onclick=async()=>{const g=GS[+$('gs').value];gbuild();await fly(gv,[180,165],[300,165],'var(--ac)');
+if(!$('gon').checked){const x=el(gv,'text',{x:350,y:270,'text-anchor':'middle','font-size':26},'✘');await sleep(900);$('glog').innerHTML='<b>No gateway:</b> the two sides speak different languages, so the data cannot be understood.';return}
+const t=el(gv,'text',{x:350,y:80,'text-anchor':'middle'},g[1]+' → '+g[2]);await sleep(800);t.remove();await fly(gv,[400,165],[520,165],'var(--warn)');
+$('glog').innerHTML='<b>Translated:</b> the gateway converted <b>'+g[1]+'</b> into <b>'+g[2]+'</b> so the receiver could understand it.'};
+
+/* Assignment */
+const QS=['Repeater: set the cable to 200 m. What signal strength arrives without and with the repeater? Why does the repeater help?','Hub: send PC A → PC C in Hub mode. Which PCs received the data? What security problem does this show?','Hub vs Switch: press the collision button in Hub mode, then in Switch mode. Describe both results and explain the difference.','Switch: in Switch mode, press Reset, then send A → C, C → A, A → C. For each send, say whether the switch flooded or used one port, and what the MAC table showed.','Bridge: send PC 1 → PC 2 twice, then PC 1 → PC 3. What did the bridge do each time, and how many packets crossed? What is a bridge for?','Router: send PC1 → PC2, then PC1 → PC3. Explain what happened differently and which address type (MAC or IP) matters for the router.','Broadcast: press Broadcast in the Bridge tab and in the Router tab. Compare the results and explain why it matters for network traffic.','Gateway: using the “Home PC → Internet” example, explain what a gateway does and how it differs from a router.','On your lab PC run ipconfig /all (Linux: ip a), arp -a and tracert 8.8.8.8. Write your IP address, MAC address, default gateway and number of hops. Which device is your default gateway?','Design: a lab has 30 PCs and needs Internet access. List the devices you would use, say where each goes, and explain why you would not use a hub.'];
+$('qs').innerHTML=QS.map((q,i)=>'<div class="q"><b>Q'+(i+1)+'.</b> <span class="tg">[2 marks]</span> '+q+'<textarea rows="3" id="a'+i+'" placeholder="Your answer"></textarea></div>').join('');
+const FL=['sn','sr',...QS.map((_,i)=>'a'+i)];
+try{const sv=JSON.parse(localStorage.getItem('ndl')||'{}');FL.forEach(f=>{if(sv[f])$(f).value=sv[f]})}catch(e){}
+FL.forEach(f=>$(f).addEventListener('input',()=>{try{const o={};FL.forEach(k=>o[k]=$(k).value);localStorage.setItem('ndl',JSON.stringify(o))}catch(e){}}));
+$('gen').onclick=()=>{let t='Network Devices Assignment\nName: '+$('sn').value+'\nRoll no: '+$('sr').value+'\n\n';QS.forEach((q,i)=>{t+='Q'+(i+1)+'. '+q+'\nAnswer: '+($('a'+i).value||'(not answered)')+'\n\n'});const o=$('out');o.value=t;o.classList.remove('hide');o.select()};
+$('prt').onclick=()=>{try{window.print()}catch(e){}};
+</script></body></html>
